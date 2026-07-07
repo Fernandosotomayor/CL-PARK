@@ -1,0 +1,85 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Vehicle {
+  id            String          @id @default(uuid())
+  vin           String          @unique
+  licensePlate  String?
+  brand         String
+  model         String
+  color         String?
+  status        String          @default("IN_TRANSIT") // IN_TRANSIT, IN_YARD, IN_SERVICE, DISPATCHED
+  clientId      String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  
+  // Relations
+  location      YardLocation?   @relation(fields: [locationId], references: [id])
+  locationId    String?         @unique
+  damageReports DamageReport[]
+  serviceOrders ServiceOrder[]
+  transport     TransportOrder? @relation(fields: [transportId], references: [id])
+  transportId   String?
+}
+
+model YardLocation {
+  id          String   @id @default(uuid())
+  zone        String
+  row         String
+  lane        String
+  spotNumber  Int
+  status      String   @default("FREE") // FREE, OCCUPIED, RESERVED, BLOCKED
+  
+  // Relations
+  vehicle     Vehicle?
+  
+  @@unique([zone, row, lane, spotNumber])
+}
+
+model DamageReport {
+  id          String   @id @default(uuid())
+  vehicleId   String
+  damageType  String
+  severity    String
+  coordinates String   // JSON string or coordinates indicating location on 2D map
+  photoUrl    String?
+  reportedBy  String
+  createdAt   DateTime @default(now())
+
+  // Relations
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id])
+}
+
+model ServiceOrder {
+  id          String   @id @default(uuid())
+  vehicleId   String
+  serviceType String   // WASH, REPAIR, PDI
+  status      String   @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED
+  assignedTo  String?
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+
+  // Relations
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id])
+}
+
+model TransportOrder {
+  id          String   @id @default(uuid())
+  carrierId   String
+  driverName  String?
+  truckPlate  String?
+  gateOrDock  String?
+  scheduledAt DateTime?
+  status      String   @default("SCHEDULED") // SCHEDULED, ARRIVED, LOADING, DEPARTED
+  
+  // Relations
+  vehicles    Vehicle[]
+}
