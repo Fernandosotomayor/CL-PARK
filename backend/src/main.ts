@@ -6,8 +6,8 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   const config = new DocumentBuilder()
-    .setTitle('Gestpark SGA & TMS API')
-    .setDescription('The API documentation for the Gestpark-inspired Logistics and Transport System')
+    .setTitle('CL-Park SGA & TMS API')
+    .setDescription('The API documentation for the CL-Park Logistics and Transport System')
     .setVersion('1.0')
     .build();
     
